@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Пять вопросов о процедуре аттестации</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            margin: 20px;
+        }
+
+        .interactive-container {
+            width: 700px;
+            height: 450px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(26, 86, 219, 0.15), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(37, 99, 235, 0.10);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a56db 0%, #0891b2 100%);
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            min-height: 52px;
+            z-index: 5;
+            position: relative;
+        }
+
+        .header-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.2;
+        }
+
+        .header-title svg {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        .page-indicator {
+            background: rgba(255, 255, 255, 0.20);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 40px;
+            white-space: nowrap;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .content {
+            flex: 1;
+            padding: 12px 22px 8px 22px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0b2b4a;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .page-title .badge {
+            background: #dbeafe;
+            color: #1a56db;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 40px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #4b6a8b;
+            margin-bottom: 8px;
+            border-left: 3px solid #0891b2;
+            padding-left: 12px;
+            background: #f8fcff;
+            border-radius: 0 4px 4px 0;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #e2edf7;
+            background: #fafcff;
+            transition: all 0.15s;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1e3a5f;
+            font-weight: 500;
+        }
+
+        .option-item:hover {
+            border-color: #7aa8e6;
+            background: #f0f7ff;
+        }
+
+        .option-item input[type="checkbox"],
+        .option-item input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #1a56db;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item.correct-highlight {
+            border-color: #0b8a4a;
+            background: #e6f7ed;
+        }
+        .option-item.correct-highlight .option-label {
+            color: #0b6a3a;
+        }
+        .option-item.wrong-highlight {
+            border-color: #b91c1c;
+            background: #fde8e8;
+        }
+        .option-item.wrong-highlight .option-label {
+            color: #9b1c1c;
+        }
+        .option-item.show-correct {
+            border-color: #0b8a4a;
+            background: #e6f7ed;
+        }
+        .option-item.show-correct .option-label {
+            color: #0b6a3a;
+        }
+        .option-item.disabled {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .option-item .option-label {
+            flex: 1;
+        }
+
+        .feedback {
+            margin-top: 6px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            display: none;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .feedback.success {
+            display: block;
+            background: #e6f7ed;
+            color: #0b6a3a;
+            border: 1px solid #a0d8b8;
+        }
+        .feedback.error {
+            display: block;
+            background: #fde8e8;
+            color: #9b1c1c;
+            border: 1px solid #f5baba;
+        }
+        .feedback.partial {
+            display: block;
+            background: #fff6e5;
+            color: #8a6d0b;
+            border: 1px solid #f0d58a;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #e8f0f8;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            min-height: 40px;
+        }
+
+        .btn {
+            padding: 6px 20px;
+            border: none;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.2px;
+            line-height: 1.4;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a56db, #0891b2);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(26, 86, 219, 0.2);
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.3);
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #e8f0f8;
+            color: #1a56db;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #d4e4f5;
+        }
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #0b8a4a, #06b6a0);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(11, 138, 74, 0.2);
+        }
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(11, 138, 74, 0.3);
+        }
+        .btn-success:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .nav .btn-check {
+            margin-right: auto;
+        }
+
+        /* Drag and drop */
+        .drag-container {
+            display: flex;
+            gap: 14px;
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        .drag-text-area {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .drag-text-line {
+            font-size: 14px;
+            color: #1e3a5f;
+            line-height: 1.6;
+            padding: 2px 0;
+        }
+
+        .drag-blank {
+            display: inline-block;
+            min-width: 90px;
+            padding: 2px 6px;
+            border-bottom: 2.5px dashed #1a56db;
+            background: #f0f7ff;
+            border-radius: 4px 4px 0 0;
+            text-align: center;
+            font-weight: 600;
+            color: #1a56db;
+            transition: all 0.2s;
+            min-height: 30px;
+            vertical-align: bottom;
+            margin: 0 2px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .drag-blank.filled {
+            border-bottom-color: #0b8a4a;
+            background: #e6f7ed;
+            color: #0b6a3a;
+        }
+        .drag-blank.drag-over {
+            border-bottom-color: #0891b2;
+            background: #dbeafe;
+            transform: scale(1.02);
+        }
+        .drag-blank.correct-blank {
+            border-bottom-color: #0b8a4a;
+            background: #e6f7ed;
+            color: #0b6a3a;
+        }
+        .drag-blank.wrong-blank {
+            border-bottom-color: #b91c1c;
+            background: #fde8e8;
+            color: #9b1c1c;
+        }
+
+        .drag-word-bank {
+            flex: 1;
+            min-width: 120px;
+            background: #f8fcff;
+            border-radius: 14px;
+            border: 1.5px dashed #b3c9f0;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: stretch;
+            justify-content: center;
+            max-height: 180px;
+        }
+
+        .drag-word-bank-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4b6a8b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .drag-word {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #dbeafe, #e6f0ff);
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a56db;
+            border: 1.5px solid #7aa8e6;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.15s;
+            box-shadow: 0 2px 6px rgba(26, 86, 219, 0.08);
+        }
+
+        .drag-word:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.15);
+        }
+        .drag-word:active {
+            cursor: grabbing;
+            transform: scale(0.96);
+        }
+        .drag-word.dragging {
+            opacity: 0.4;
+            transform: scale(0.92);
+        }
+        .drag-word.used {
+            opacity: 0.3;
+            pointer-events: none;
+            transform: scale(0.90);
+            filter: grayscale(0.6);
+        }
+
+        /* Оверлей финального уведомления */
+        .final-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            flex-direction: column;
+            padding: 30px;
+            text-align: center;
+            border-radius: 24px;
+        }
+
+        .final-overlay.visible {
+            display: flex;
+        }
+
+        .final-overlay .icon {
+            font-size: 56px;
+            margin-bottom: 8px;
+        }
+        .final-overlay .title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #0b2b4a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .final-overlay .subtitle {
+            font-size: 20px;
+            color: #1e3a5f;
+            max-width: 500px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .final-overlay .btn-close-final {
+            font-size: 16px;
+            padding: 10px 36px;
+            background: linear-gradient(135deg, #1a56db, #0891b2);
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(26, 86, 219, 0.3);
+            transition: 0.2s;
+        }
+        .final-overlay .btn-close-final:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 86, 219, 0.4);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 740px) {
+            body {
+                margin: 10px;
+            }
+            .interactive-container {
+                width: 100%;
+                height: auto;
+                min-height: 400px;
+                border-radius: 16px;
+            }
+            .content {
+                padding: 10px 16px 6px 16px;
+            }
+            .header {
+                padding: 8px 16px;
+                flex-wrap: wrap;
+                gap: 4px;
+                min-height: 44px;
+            }
+            .header-title {
+                font-size: 14px;
+            }
+            .drag-container {
+                flex-direction: column;
+            }
+            .drag-word-bank {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                max-height: none;
+                padding: 8px 10px;
+                min-width: unset;
+            }
+            .drag-word {
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            .drag-blank {
+                min-width: 70px;
+                font-size: 13px;
+            }
+            .option-item {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .nav .btn-check {
+                margin-right: 0;
+                width: 100%;
+            }
+            .btn {
+                padding: 5px 16px;
+                font-size: 13px;
+            }
+            .page-title {
+                font-size: 16px;
+            }
+            .page-subtitle {
+                font-size: 13px;
+            }
+            .feedback {
+                font-size: 13px;
+            }
+            .final-overlay .title {
+                font-size: 26px;
+            }
+            .final-overlay .subtitle {
+                font-size: 17px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                margin: 0;
+                padding: 6px;
+            }
+            .interactive-container {
+                border-radius: 12px;
+                min-height: 340px;
+            }
+            .header-title {
+                font-size: 12px;
+                gap: 6px;
+            }
+            .header-title svg {
+                width: 20px;
+                height: 20px;
+            }
+            .page-indicator {
+                font-size: 11px;
+                padding: 2px 10px;
+            }
+            .content {
+                padding: 8px 12px 4px 12px;
+            }
+            .page-title {
+                font-size: 15px;
+            }
+            .page-subtitle {
+                font-size: 12px;
+                padding-left: 8px;
+                margin-bottom: 4px;
+            }
+            .option-item {
+                font-size: 12px;
+                padding: 4px 8px;
+                gap: 6px;
+            }
+            .drag-blank {
+                min-width: 60px;
+                font-size: 12px;
+                padding: 0 4px;
+            }
+            .drag-word {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+            .feedback {
+                font-size: 12px;
+                padding: 4px 10px;
+            }
+            .btn {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .final-overlay .title {
+                font-size: 22px;
+            }
+            .final-overlay .subtitle {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="interactive-container" id="app">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                </svg>
+                <span>Пять вопросов о процедуре аттестации</span>
+            </div>
+            <div class="page-indicator" id="pageIndicator">1 / 5</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content" id="contentArea">
+
+            <!-- ==================== PAGE 1 ==================== -->
+            <div class="page active" data-page="1">
+                <div class="page-title">
+                    <span>📋 Вопрос 1</span>
+                    <span class="badge">Выберите все верные</span>
+                </div>
+                <div class="page-subtitle">Кто должен проходить аттестацию по промышленной безопасности?</div>
+
+                <div class="options" id="page1Options"></div>
+
+                <div class="feedback" id="page1Feedback"></div>
+
+                <div class="nav">
+                    <button class="btn btn-primary btn-check" id="page1Check">Проверить</button>
+                    <button class="btn btn-secondary" id="page1Reset">Сбросить</button>
+                    <button class="btn btn-success" id="page1Next" disabled>Далее →</button>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 2 ==================== -->
+            <div class="page" data-page="2">
+                <div class="page-title">
+                    <span>📝 Вопрос 2</span>
+                    <span class="badge">Перетащите слова</span>
+                </div>
+                <div class="page-subtitle">Когда проходят аттестацию</div>
+
+                <div class="drag-container" id="dragContainer2">
+                    <div class="drag-text-area" id="dragTextArea2">
+                        <div class="drag-text-line">
+                            Есть три вида аттестации: первичная, периодическая и внеочередная.
+                        </div>
+                        <div class="drag-text-line">
+                            <span class="drag-blank" data-slot="0" id="slot2_0">⬜</span>
+                            аттестуются в течение одного месяца после назначения на должность, перевода на другую работу, если нужна аттестация по другим областям.
+                        </div>
+                        <div class="drag-text-line">
+                            <span class="drag-blank" data-slot="1" id="slot2_1">⬜</span>
+                            аттестацию проходят не реже чем раз в пять лет при выполнении трудовых функций, которые требуют наличия аттестации.
+                        </div>
+                        <div class="drag-text-line">
+                            <span class="drag-blank" data-slot="2" id="slot2_2">⬜</span>
+                            аттестацию назначают в соответствии с актом расследования аварии, если в нем сделан вывод, что к аварии привели нарушения, допущенные работником.
+                        </div>
+                    </div>
+
+                    <div class="drag-word-bank" id="wordBank2">
+                        <div class="drag-word-bank-label">Слова для вставки</div>
+                        <div class="drag-word" draggable="true" data-word="Первичную" id="word2_0">Первичную</div>
+                        <div class="drag-word" draggable="true" data-word="Периодическую" id="word2_1">Периодическую</div>
+                        <div class="drag-word" draggable="true" data-word="Внеочередную" id="word2_2">Внеочередную</div>
+                    </div>
+                </div>
+
+                <div class="feedback" id="page2Feedback"></div>
+
+                <div class="nav">
+                    <button class="btn btn-primary btn-check" id="page2Check">Проверить</button>
+                    <button class="btn btn-secondary" id="page2Reset">Сбросить</button>
+                    <button class="btn btn-success" id="page2Next" disabled>Далее →</button>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 3 ==================== -->
+            <div class="page" data-page="3">
+                <div class="page-title">
+                    <span>🎯 Вопрос 3</span>
+                    <span class="badge">Один вариант</span>
+                </div>
+                <div class="page-subtitle">Что нужно взять с собой на аттестацию?</div>
+
+                <div class="options" id="page3Options"></div>
+
+                <div class="feedback" id="page3Feedback"></div>
+
+                <div class="nav">
+                    <button class="btn btn-primary btn-check" id="page3Check">Проверить</button>
+                    <button class="btn btn-secondary" id="page3Reset">Сбросить</button>
+                    <button class="btn btn-success" id="page3Next" disabled>Далее →</button>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 4 ==================== -->
+            <div class="page" data-page="4">
+                <div class="page-title">
+                    <span>📝 Вопрос 4</span>
+                    <span class="badge">Перетащите слова</span>
+                </div>
+                <div class="page-subtitle">Как записаться на аттестацию</div>
+
+                <div class="drag-container" id="dragContainer4">
+                    <div class="drag-text-area" id="dragTextArea4">
+                        <div class="drag-text-line">
+                            Чтобы назначить работнику аттестацию, работодатель должен подать <span class="drag-blank" data-slot="0" id="slot4_0">⬜</span>.
+                        </div>
+                        <div class="drag-text-line">
+                            Его можно направить почтой, отвезти лично в <span class="drag-blank" data-slot="1" id="slot4_1">⬜</span> или подать через <span class="drag-blank" data-slot="2" id="slot4_2">⬜</span>.
+                        </div>
+                        <div class="drag-text-line">
+                            За прохождение аттестации в комиссии Ростехнадзора нужно оплатить госпошлину в размере <span class="drag-blank" data-slot="3" id="slot4_3">⬜</span>.
+                        </div>
+                    </div>
+
+                    <div class="drag-word-bank" id="wordBank4">
+                        <div class="drag-word-bank-label">Слова для вставки</div>
+                        <div class="drag-word" draggable="true" data-word="заявление" id="word4_0">заявление</div>
+                        <div class="drag-word" draggable="true" data-word="Ростехнадзор" id="word4_1">Ростехнадзор</div>
+                        <div class="drag-word" draggable="true" data-word="Госуслуги" id="word4_2">Госуслуги</div>
+                        <div class="drag-word" draggable="true" data-word="2000 рублей" id="word4_3">2000 рублей</div>
+                    </div>
+                </div>
+
+                <div class="feedback" id="page4Feedback"></div>
+
+                <div class="nav">
+                    <button class="btn btn-primary btn-check" id="page4Check">Проверить</button>
+                    <button class="btn btn-secondary" id="page4Reset">Сбросить</button>
+                    <button class="btn btn-success" id="page4Next" disabled>Далее →</button>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 5 ==================== -->
+            <div class="page" data-page="5">
+                <div class="page-title">
+                    <span>📄 Вопрос 5</span>
+                    <span class="badge">Один вариант</span>
+                </div>
+                <div class="page-subtitle">Какой документ выдадут после прохождения аттестации?</div>
+
+                <div class="options" id="page5Options"></div>
+
+                <div class="feedback" id="page5Feedback"></div>
+
+                <div class="nav">
+                    <button class="btn btn-primary btn-check" id="page5Check">Проверить</button>
+                    <button class="btn btn-secondary" id="page5Reset">Сбросить</button>
+                    <button class="btn btn-success" id="page5Next" disabled>Завершить →</button>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+
+        <!-- Финальный оверлей -->
+        <div class="final-overlay" id="finalOverlay">
+            <div class="icon">🏆</div>
+            <div class="title">Вы прошли весь интерактив!</div>
+            <div class="subtitle">Отличная работа! Теперь вы лучше знаете процедуру аттестации по промышленной безопасности.</div>
+            <button class="btn-close-final" id="finalCloseBtn">Закрыть</button>
+        </div>
+
+    </div><!-- /interactive-container -->
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // DATA
+            // ============================================================
+
+            const page1Data = {
+                options: [
+                    { id: 'p1a', label: 'Руководители организаций с ОПО I, II и III класса опасности', correct: true },
+                    { id: 'p1b', label: 'Ответственные за производственный контроль', correct: true },
+                    { id: 'p1c', label: 'Ответственные за авторский и строительный контроль на ОПО', correct: true },
+                    { id: 'p1d', label: 'Члены внутренней аттестационной комиссии', correct: true },
+                    { id: 'p1e', label: 'Специалисты, которые руководят производственной деятельностью на ОПО', correct: true },
+                    { id: 'p1f', label: 'Рабочие, которые обслуживают ОПО', correct: false }
+                ]
+            };
+
+            const page3Data = {
+                options: [
+                    { id: 'p3a', label: '📄 Документ, удостоверяющий личность', correct: true },
+                    { id: 'p3b', label: '📚 Один НПА по промбезопасности', correct: false },
+                    { id: 'p3c', label: '📱 Телефон', correct: false },
+                    { id: 'p3d', label: '📝 Шпаргалку', correct: false }
+                ]
+            };
+
+            const page5Data = {
+                options: [
+                    { id: 'p5a', label: '📄 Выписка из протокола', correct: true },
+                    { id: 'p5b', label: '📋 Протокол аттестации', correct: false }
+                ]
+            };
+
+            const slotCorrect2 = { 0: 'Первичную', 1: 'Периодическую', 2: 'Внеочередную' };
+            const slotCorrect4 = { 0: 'заявление', 1: 'Ростехнадзор', 2: 'Госуслуги', 3: '2000 рублей' };
+
+            // ============================================================
+            // STATE
+            // ============================================================
+            let currentPage = 1;
+            const totalPages = 5;
+
+            let page1Checked = false;
+            let slotValues2 = { 0: '', 1: '', 2: '' };
+            let wordUsed2 = { 'Первичную': false, 'Периодическую': false, 'Внеочередную': false };
+            let page2Checked = false;
+            let page3Checked = false;
+            let slotValues4 = { 0: '', 1: '', 2: '', 3: '' };
+            let wordUsed4 = { 'заявление': false, 'Ростехнадзор': false, 'Госуслуги': false, '2000 рублей': false };
+            let page4Checked = false;
+            let page5Checked = false;
+            let page5Finished = false;
+
+            // ============================================================
+            // UTILITY
+            // ============================================================
+            function shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            // ============================================================
+            // RENDER FUNCTIONS
+            // ============================================================
+
+            function renderPage1() {
+                const container = document.getElementById('page1Options');
+                const shuffled = shuffleArray([...page1Data.options]);
+                container.innerHTML = '';
+                shuffled.forEach((opt) => {
+                    const div = document.createElement('div');
+                    div.className = 'option-item';
+                    div.dataset.id = opt.id;
+                    div.dataset.correct = opt.correct;
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.id = opt.id;
+                    cb.dataset.id = opt.id;
+                    const label = document.createElement('label');
+                    label.htmlFor = opt.id;
+                    label.className = 'option-label';
+                    label.textContent = opt.label;
+                    div.appendChild(cb);
+                    div.appendChild(label);
+                    container.appendChild(div);
+                });
+                page1Checked = false;
+                document.getElementById('page1Feedback').className = 'feedback';
+                document.getElementById('page1Feedback').textContent = '';
+                document.getElementById('page1Next').disabled = true;
+                document.getElementById('page1Check').disabled = false;
+                document.querySelectorAll('#page1Options .option-item').forEach(el => {
+                    el.classList.remove('correct-highlight', 'wrong-highlight', 'show-correct', 'disabled');
+                    const cb = el.querySelector('input[type="checkbox"]');
+                    if (cb) cb.checked = false;
+                });
+            }
+
+            function resetPage2() {
+                slotValues2 = { 0: '', 1: '', 2: '' };
+                wordUsed2 = { 'Первичную': false, 'Периодическую': false, 'Внеочередную': false };
+                page2Checked = false;
+                document.getElementById('page2Feedback').className = 'feedback';
+                document.getElementById('page2Feedback').textContent = '';
+                document.getElementById('page2Next').disabled = true;
+                document.getElementById('page2Check').disabled = false;
+
+                for (let i = 0; i < 3; i++) {
+                    const slot = document.getElementById('slot2_' + i);
+                    if (slot) {
+                        slot.textContent = '⬜';
+                        slot.className = 'drag-blank';
+                        slot.dataset.word = '';
+                    }
+                }
+                const words = document.querySelectorAll('#wordBank2 .drag-word');
+                words.forEach(w => {
+                    w.classList.remove('used', 'in-bank');
+                    w.classList.add('in-bank');
+                    w.draggable = true;
+                    w.style.display = '';
+                });
+            }
+
+            function renderPage2() {
+                resetPage2();
+            }
+
+            function renderPage3() {
+                const container = document.getElementById('page3Options');
+                const shuffled = shuffleArray([...page3Data.options]);
+                container.innerHTML = '';
+                shuffled.forEach((opt) => {
+                    const div = document.createElement('div');
+                    div.className = 'option-item';
+                    div.dataset.id = opt.id;
+                    div.dataset.correct = opt.correct;
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'page3';
+                    radio.id = opt.id;
+                    radio.dataset.id = opt.id;
+                    const label = document.createElement('label');
+                    label.htmlFor = opt.id;
+                    label.className = 'option-label';
+                    label.textContent = opt.label;
+                    div.appendChild(radio);
+                    div.appendChild(label);
+                    container.appendChild(div);
+                });
+                page3Checked = false;
+                document.getElementById('page3Feedback').className = 'feedback';
+                document.getElementById('page3Feedback').textContent = '';
+                document.getElementById('page3Next').disabled = true;
+                document.getElementById('page3Check').disabled = false;
+                document.querySelectorAll('#page3Options .option-item').forEach(el => {
+                    el.classList.remove('correct-highlight', 'wrong-highlight', 'show-correct', 'disabled');
+                    const r = el.querySelector('input[type="radio"]');
+                    if (r) r.checked = false;
+                });
+            }
+
+            function resetPage4() {
+                slotValues4 = { 0: '', 1: '', 2: '', 3: '' };
+                wordUsed4 = { 'заявление': false, 'Ростехнадзор': false, 'Госуслуги': false, '2000 рублей': false };
+                page4Checked = false;
+                document.getElementById('page4Feedback').className = 'feedback';
+                document.getElementById('page4Feedback').textContent = '';
+                document.getElementById('page4Next').disabled = true;
+                document.getElementById('page4Check').disabled = false;
+
+                for (let i = 0; i < 4; i++) {
+                    const slot = document.getElementById('slot4_' + i);
+                    if (slot) {
+                        slot.textContent = '⬜';
+                        slot.className = 'drag-blank';
+                        slot.dataset.word = '';
+                    }
+                }
+                const words = document.querySelectorAll('#wordBank4 .drag-word');
+                words.forEach(w => {
+                    w.classList.remove('used', 'in-bank');
+                    w.classList.add('in-bank');
+                    w.draggable = true;
+                    w.style.display = '';
+                });
+            }
+
+            function renderPage4() {
+                resetPage4();
+            }
+
+            function renderPage5() {
+                const container = document.getElementById('page5Options');
+                const shuffled = shuffleArray([...page5Data.options]);
+                container.innerHTML = '';
+                shuffled.forEach((opt) => {
+                    const div = document.createElement('div');
+                    div.className = 'option-item';
+                    div.dataset.id = opt.id;
+                    div.dataset.correct = opt.correct;
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'page5';
+                    radio.id = opt.id;
+                    radio.dataset.id = opt.id;
+                    const label = document.createElement('label');
+                    label.htmlFor = opt.id;
+                    label.className = 'option-label';
+                    label.textContent = opt.label;
+                    div.appendChild(radio);
+                    div.appendChild(label);
+                    container.appendChild(div);
+                });
+                page5Checked = false;
+                page5Finished = false;
+                document.getElementById('page5Feedback').className = 'feedback';
+                document.getElementById('page5Feedback').textContent = '';
+                document.getElementById('page5Next').disabled = true;
+                document.getElementById('page5Next').textContent = 'Завершить →';
+                document.getElementById('page5Check').disabled = false;
+                document.querySelectorAll('#page5Options .option-item').forEach(el => {
+                    el.classList.remove('correct-highlight', 'wrong-highlight', 'show-correct', 'disabled');
+                    const r = el.querySelector('input[type="radio"]');
+                    if (r) r.checked = false;
+                });
+                // Скрыть оверлей, если он виден
+                document.getElementById('finalOverlay').classList.remove('visible');
+            }
+
+            function goToPage(page) {
+                if (page < 1 || page > totalPages) return;
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const target = document.querySelector(`.page[data-page="${page}"]`);
+                if (target) target.classList.add('active');
+                currentPage = page;
+                document.getElementById('pageIndicator').textContent = page + ' / ' + totalPages;
+            }
+
+            // ============================================================
+            // PAGE 1
+            // ============================================================
+            document.getElementById('page1Check').addEventListener('click', function() {
+                if (page1Checked) return;
+                const items = document.querySelectorAll('#page1Options .option-item');
+                let selected = [];
+                items.forEach(item => {
+                    const cb = item.querySelector('input[type="checkbox"]');
+                    if (cb && cb.checked) selected.push(item.dataset.id);
+                });
+                if (selected.length === 0) {
+                    const fb = document.getElementById('page1Feedback');
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Выберите хотя бы один вариант</strong> из списка.';
+                    return;
+                }
+                let correctSelected = 0,
+                    incorrectSelected = 0,
+                    totalCorrect = 0;
+                items.forEach(item => {
+                    const isCorrect = item.dataset.correct === 'true';
+                    if (isCorrect) totalCorrect++;
+                    const cb = item.querySelector('input[type="checkbox"]');
+                    const checked = cb && cb.checked;
+                    if (isCorrect && checked) correctSelected++;
+                    if (!isCorrect && checked) incorrectSelected++;
+                });
+                items.forEach(item => {
+                    const isCorrect = item.dataset.correct === 'true';
+                    const cb = item.querySelector('input[type="checkbox"]');
+                    const checked = cb && cb.checked;
+                    item.classList.add('disabled');
+                    if (isCorrect && checked) item.classList.add('correct-highlight');
+                    else if (!isCorrect && checked) item.classList.add('wrong-highlight');
+                    else if (isCorrect && !checked) item.classList.add('show-correct');
+                });
+                const fb = document.getElementById('page1Feedback');
+                if (incorrectSelected === 0 && correctSelected === totalCorrect) {
+                    fb.className = 'feedback success';
+                    fb.innerHTML = '✅ <strong>Верно!</strong> Все правильные ответы выбраны, неверные не отмечены. Отлично!';
+                } else if (incorrectSelected > 0) {
+                    fb.className = 'feedback error';
+                    const wrongLabels = [];
+                    items.forEach(item => {
+                        if (item.dataset.correct === 'false') {
+                            const cb = item.querySelector('input[type="checkbox"]');
+                            if (cb && cb.checked) {
+                                const label = item.querySelector('.option-label');
+                                if (label) wrongLabels.push(label.textContent);
+                            }
+                        }
+                    });
+                    fb.innerHTML = '❌ <strong>Неверно.</strong> Вы выбрали неверные варианты: «' + wrongLabels.join('», «') +
+                        '». Помните: рабочие, обслуживающие ОПО, <strong>НЕ</strong> проходят аттестацию. ' +
+                        'Нужно выбрать всех руководителей и специалистов, указанных в списке.';
+                } else if (correctSelected < totalCorrect) {
+                    fb.className = 'feedback partial';
+                    const missing = [];
+                    items.forEach(item => {
+                        if (item.dataset.correct === 'true') {
+                            const cb = item.querySelector('input[type="checkbox"]');
+                            if (!cb || !cb.checked) {
+                                const label = item.querySelector('.option-label');
+                                if (label) missing.push(label.textContent);
+                            }
+                        }
+                    });
+                    fb.innerHTML = '⚠️ <strong>Не все верные варианты выбраны.</strong> Вы пропустили: «' + missing.join(
+                        '», «') + '». ' +
+                        'Проверьте, кто именно должен проходить аттестацию (руководители, ответственные, специалисты).';
+                }
+                page1Checked = true;
+                document.getElementById('page1Next').disabled = false;
+                this.disabled = true;
+            });
+
+            document.getElementById('page1Reset').addEventListener('click', renderPage1);
+            document.getElementById('page1Next').addEventListener('click', function() {
+                if (page1Checked) goToPage(2);
+            });
+
+            // ============================================================
+            // PAGE 2 (Drag & Drop)
+            // ============================================================
+            function setupDragDrop2() {
+                const words = document.querySelectorAll('#wordBank2 .drag-word');
+                const slots = document.querySelectorAll('#dragTextArea2 .drag-blank');
+
+                words.forEach(word => {
+                    word.removeEventListener('dragstart', dragStart2);
+                    word.removeEventListener('dragend', dragEnd2);
+                    word.addEventListener('dragstart', dragStart2);
+                    word.addEventListener('dragend', dragEnd2);
+                    word.removeEventListener('click', wordClick2);
+                    word.addEventListener('click', wordClick2);
+                });
+
+                slots.forEach(slot => {
+                    slot.removeEventListener('dragover', dragOver2);
+                    slot.removeEventListener('dragleave', dragLeave2);
+                    slot.removeEventListener('drop', drop2);
+                    slot.addEventListener('dragover', dragOver2);
+                    slot.addEventListener('dragleave', dragLeave2);
+                    slot.addEventListener('drop', drop2);
+                    slot.removeEventListener('click', slotClick2);
+                    slot.addEventListener('click', slotClick2);
+                });
+            }
+
+            function dragStart2(e) {
+                if (this.classList.contains('used')) { e.preventDefault(); return; }
+                this.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.dataset.word);
+            }
+
+            function dragEnd2(e) {
+                this.classList.remove('dragging');
+            }
+
+            function dragOver2(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                this.classList.add('drag-over');
+            }
+
+            function dragLeave2(e) {
+                this.classList.remove('drag-over');
+            }
+
+            function drop2(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                const word = e.dataTransfer.getData('text/plain');
+                if (!word) return;
+                const slotIndex = parseInt(this.dataset.slot);
+                handleDrop2(slotIndex, word);
+            }
+
+            function wordClick2(e) {
+                if (this.classList.contains('used')) return;
+                const wordText = this.dataset.word;
+                for (let i = 0; i < 3; i++) {
+                    if (!slotValues2[i]) {
+                        handleDrop2(i, wordText);
+                        break;
+                    }
+                }
+            }
+
+            function slotClick2(e) {
+                const idx = parseInt(this.dataset.slot);
+                if (slotValues2[idx]) {
+                    const word = slotValues2[idx];
+                    slotValues2[idx] = '';
+                    wordUsed2[word] = false;
+                    this.textContent = '⬜';
+                    this.className = 'drag-blank';
+                    this.dataset.word = '';
+                    const wordEl = document.querySelector(`#wordBank2 .drag-word[data-word="${word}"]`);
+                    if (wordEl) {
+                        wordEl.classList.remove('used');
+                        wordEl.classList.add('in-bank');
+                        wordEl.draggable = true;
+                        wordEl.style.display = '';
+                    }
+                    if (page2Checked) {
+                        page2Checked = false;
+                        document.getElementById('page2Feedback').className = 'feedback';
+                        document.getElementById('page2Feedback').textContent = '';
+                        document.getElementById('page2Next').disabled = true;
+                        document.getElementById('page2Check').disabled = false;
+                        document.querySelectorAll('#dragTextArea2 .drag-blank').forEach(b => {
+                            b.classList.remove('correct-blank', 'wrong-blank');
+                        });
+                    }
+                }
+            }
+
+            function handleDrop2(slotIndex, word) {
+                if (page2Checked) return;
+                if (wordUsed2[word]) return;
+                if (slotValues2[slotIndex]) {
+                    const oldWord = slotValues2[slotIndex];
+                    slotValues2[slotIndex] = '';
+                    wordUsed2[oldWord] = false;
+                    const oldEl = document.querySelector(`#wordBank2 .drag-word[data-word="${oldWord}"]`);
+                    if (oldEl) {
+                        oldEl.classList.remove('used');
+                        oldEl.classList.add('in-bank');
+                        oldEl.draggable = true;
+                        oldEl.style.display = '';
+                    }
+                }
+                slotValues2[slotIndex] = word;
+                wordUsed2[word] = true;
+                const slot = document.getElementById('slot2_' + slotIndex);
+                slot.textContent = word;
+                slot.className = 'drag-blank filled';
+                slot.dataset.word = word;
+                const wordEl = document.querySelector(`#wordBank2 .drag-word[data-word="${word}"]`);
+                if (wordEl) {
+                    wordEl.classList.add('used');
+                    wordEl.classList.remove('in-bank');
+                    wordEl.draggable = false;
+                    wordEl.style.display = 'none';
+                }
+                if (page2Checked) {
+                    page2Checked = false;
+                    document.getElementById('page2Feedback').className = 'feedback';
+                    document.getElementById('page2Feedback').textContent = '';
+                    document.getElementById('page2Next').disabled = true;
+                    document.getElementById('page2Check').disabled = false;
+                    document.querySelectorAll('#dragTextArea2 .drag-blank').forEach(b => {
+                        b.classList.remove('correct-blank', 'wrong-blank');
+                    });
+                }
+            }
+
+            document.getElementById('page2Check').addEventListener('click', function() {
+                if (page2Checked) return;
+                let allFilled = true,
+                    allCorrect = true;
+                const slots = document.querySelectorAll('#dragTextArea2 .drag-blank');
+                slots.forEach(slot => {
+                    const idx = parseInt(slot.dataset.slot);
+                    const val = slotValues2[idx];
+                    if (!val) {
+                        allFilled = false;
+                        slot.classList.add('wrong-blank');
+                        return;
+                    }
+                    const isCorrect = (val === slotCorrect2[idx]);
+                    if (isCorrect) slot.classList.add('correct-blank');
+                    else { slot.classList.add('wrong-blank');
+                        allCorrect = false; }
+                });
+                const fb = document.getElementById('page2Feedback');
+                if (!allFilled) {
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Заполните все пропуски</strong> — перетащите слова из банка в пустые места.';
+                    page2Checked = false;
+                    document.getElementById('page2Next').disabled = true;
+                    return;
+                }
+                if (allCorrect) {
+                    fb.className = 'feedback success';
+                    fb.innerHTML = '✅ <strong>Отлично!</strong> Все слова расставлены верно.';
+                } else {
+                    fb.className = 'feedback error';
+                    const wrong = [];
+                    for (let i = 0; i < 3; i++) {
+                        if (slotValues2[i] !== slotCorrect2[i]) wrong.push('пропуск ' + (i + 1));
+                    }
+                    fb.innerHTML = '❌ <strong>Неверно.</strong> Ошибки в ' + wrong.join(', ') +
+                        '. Проверьте соответствие видов аттестации: первичная — после назначения, периодическая — раз в 5 лет, внеочередная — по акту аварии.';
+                }
+                page2Checked = true;
+                document.getElementById('page2Next').disabled = false;
+                this.disabled = true;
+            });
+
+            document.getElementById('page2Reset').addEventListener('click', function() {
+                resetPage2();
+                setupDragDrop2();
+            });
+            document.getElementById('page2Next').addEventListener('click', function() {
+                if (page2Checked) goToPage(3);
+            });
+
+            // ============================================================
+            // PAGE 3
+            // ============================================================
+            document.getElementById('page3Check').addEventListener('click', function() {
+                if (page3Checked) return;
+                const items = document.querySelectorAll('#page3Options .option-item');
+                let selected = null;
+                items.forEach(item => {
+                    const r = item.querySelector('input[type="radio"]');
+                    if (r && r.checked) selected = item.dataset.id;
+                });
+                if (!selected) {
+                    const fb = document.getElementById('page3Feedback');
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Выберите один вариант</strong> из списка.';
+                    return;
+                }
+                let correct = false;
+                items.forEach(item => {
+                    item.classList.add('disabled');
+                    const isCorrect = item.dataset.correct === 'true';
+                    const r = item.querySelector('input[type="radio"]');
+                    const checked = r && r.checked;
+                    if (isCorrect && checked) { item.classList.add('correct-highlight');
+                        correct = true; } else if (!isCorrect && checked) item.classList.add('wrong-highlight');
+                    else if (isCorrect && !checked) item.classList.add('show-correct');
+                });
+                const fb = document.getElementById('page3Feedback');
+                if (correct) {
+                    fb.className = 'feedback success';
+                    fb.innerHTML = '✅ <strong>Верно!</strong> На аттестацию нужно взять документ, удостоверяющий личность. Остальные предметы не являются обязательными или запрещены.';
+                } else {
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Неверно.</strong> С собой нужно взять документ, удостоверяющий личность. Шпаргалки, телефон и нормативные акты брать не нужно (или они запрещены).';
+                }
+                page3Checked = true;
+                document.getElementById('page3Next').disabled = false;
+                this.disabled = true;
+            });
+
+            document.getElementById('page3Reset').addEventListener('click', renderPage3);
+            document.getElementById('page3Next').addEventListener('click', function() {
+                if (page3Checked) goToPage(4);
+            });
+
+            // ============================================================
+            // PAGE 4 (Drag & Drop)
+            // ============================================================
+            function setupDragDrop4() {
+                const words = document.querySelectorAll('#wordBank4 .drag-word');
+                const slots = document.querySelectorAll('#dragTextArea4 .drag-blank');
+
+                words.forEach(word => {
+                    word.removeEventListener('dragstart', dragStart4);
+                    word.removeEventListener('dragend', dragEnd4);
+                    word.addEventListener('dragstart', dragStart4);
+                    word.addEventListener('dragend', dragEnd4);
+                    word.removeEventListener('click', wordClick4);
+                    word.addEventListener('click', wordClick4);
+                });
+
+                slots.forEach(slot => {
+                    slot.removeEventListener('dragover', dragOver4);
+                    slot.removeEventListener('dragleave', dragLeave4);
+                    slot.removeEventListener('drop', drop4);
+                    slot.addEventListener('dragover', dragOver4);
+                    slot.addEventListener('dragleave', dragLeave4);
+                    slot.addEventListener('drop', drop4);
+                    slot.removeEventListener('click', slotClick4);
+                    slot.addEventListener('click', slotClick4);
+                });
+            }
+
+            function dragStart4(e) {
+                if (this.classList.contains('used')) { e.preventDefault(); return; }
+                this.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.dataset.word);
+            }
+
+            function dragEnd4(e) {
+                this.classList.remove('dragging');
+            }
+
+            function dragOver4(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                this.classList.add('drag-over');
+            }
+
+            function dragLeave4(e) {
+                this.classList.remove('drag-over');
+            }
+
+            function drop4(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                const word = e.dataTransfer.getData('text/plain');
+                if (!word) return;
+                const slotIndex = parseInt(this.dataset.slot);
+                handleDrop4(slotIndex, word);
+            }
+
+            function wordClick4(e) {
+                if (this.classList.contains('used')) return;
+                const wordText = this.dataset.word;
+                for (let i = 0; i < 4; i++) {
+                    if (!slotValues4[i]) {
+                        handleDrop4(i, wordText);
+                        break;
+                    }
+                }
+            }
+
+            function slotClick4(e) {
+                const idx = parseInt(this.dataset.slot);
+                if (slotValues4[idx]) {
+                    const word = slotValues4[idx];
+                    slotValues4[idx] = '';
+                    wordUsed4[word] = false;
+                    this.textContent = '⬜';
+                    this.className = 'drag-blank';
+                    this.dataset.word = '';
+                    const wordEl = document.querySelector(`#wordBank4 .drag-word[data-word="${word}"]`);
+                    if (wordEl) {
+                        wordEl.classList.remove('used');
+                        wordEl.classList.add('in-bank');
+                        wordEl.draggable = true;
+                        wordEl.style.display = '';
+                    }
+                    if (page4Checked) {
+                        page4Checked = false;
+                        document.getElementById('page4Feedback').className = 'feedback';
+                        document.getElementById('page4Feedback').textContent = '';
+                        document.getElementById('page4Next').disabled = true;
+                        document.getElementById('page4Check').disabled = false;
+                        document.querySelectorAll('#dragTextArea4 .drag-blank').forEach(b => {
+                            b.classList.remove('correct-blank', 'wrong-blank');
+                        });
+                    }
+                }
+            }
+
+            function handleDrop4(slotIndex, word) {
+                if (page4Checked) return;
+                if (wordUsed4[word]) return;
+                if (slotValues4[slotIndex]) {
+                    const oldWord = slotValues4[slotIndex];
+                    slotValues4[slotIndex] = '';
+                    wordUsed4[oldWord] = false;
+                    const oldEl = document.querySelector(`#wordBank4 .drag-word[data-word="${oldWord}"]`);
+                    if (oldEl) {
+                        oldEl.classList.remove('used');
+                        oldEl.classList.add('in-bank');
+                        oldEl.draggable = true;
+                        oldEl.style.display = '';
+                    }
+                }
+                slotValues4[slotIndex] = word;
+                wordUsed4[word] = true;
+                const slot = document.getElementById('slot4_' + slotIndex);
+                slot.textContent = word;
+                slot.className = 'drag-blank filled';
+                slot.dataset.word = word;
+                const wordEl = document.querySelector(`#wordBank4 .drag-word[data-word="${word}"]`);
+                if (wordEl) {
+                    wordEl.classList.add('used');
+                    wordEl.classList.remove('in-bank');
+                    wordEl.draggable = false;
+                    wordEl.style.display = 'none';
+                }
+                if (page4Checked) {
+                    page4Checked = false;
+                    document.getElementById('page4Feedback').className = 'feedback';
+                    document.getElementById('page4Feedback').textContent = '';
+                    document.getElementById('page4Next').disabled = true;
+                    document.getElementById('page4Check').disabled = false;
+                    document.querySelectorAll('#dragTextArea4 .drag-blank').forEach(b => {
+                        b.classList.remove('correct-blank', 'wrong-blank');
+                    });
+                }
+            }
+
+            document.getElementById('page4Check').addEventListener('click', function() {
+                if (page4Checked) return;
+                let allFilled = true,
+                    allCorrect = true;
+                const slots = document.querySelectorAll('#dragTextArea4 .drag-blank');
+                slots.forEach(slot => {
+                    const idx = parseInt(slot.dataset.slot);
+                    const val = slotValues4[idx];
+                    if (!val) {
+                        allFilled = false;
+                        slot.classList.add('wrong-blank');
+                        return;
+                    }
+                    const isCorrect = (val === slotCorrect4[idx]);
+                    if (isCorrect) slot.classList.add('correct-blank');
+                    else { slot.classList.add('wrong-blank');
+                        allCorrect = false; }
+                });
+                const fb = document.getElementById('page4Feedback');
+                if (!allFilled) {
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Заполните все пропуски</strong> — перетащите слова из банка в пустые места.';
+                    page4Checked = false;
+                    document.getElementById('page4Next').disabled = true;
+                    return;
+                }
+                if (allCorrect) {
+                    fb.className = 'feedback success';
+                    fb.innerHTML = '✅ <strong>Отлично!</strong> Все слова расставлены верно.';
+                } else {
+                    fb.className = 'feedback error';
+                    const wrong = [];
+                    for (let i = 0; i < 4; i++) {
+                        if (slotValues4[i] !== slotCorrect4[i]) wrong.push('пропуск ' + (i + 1));
+                    }
+                    fb.innerHTML = '❌ <strong>Неверно.</strong> Ошибки в ' + wrong.join(', ') +
+                        '. Правильные ответы: заявление, Ростехнадзор, Госуслуги, 2000 рублей.';
+                }
+                page4Checked = true;
+                document.getElementById('page4Next').disabled = false;
+                this.disabled = true;
+            });
+
+            document.getElementById('page4Reset').addEventListener('click', function() {
+                resetPage4();
+                setupDragDrop4();
+            });
+            document.getElementById('page4Next').addEventListener('click', function() {
+                if (page4Checked) goToPage(5);
+            });
+
+            // ============================================================
+            // PAGE 5
+            // ============================================================
+            document.getElementById('page5Check').addEventListener('click', function() {
+                if (page5Checked || page5Finished) return;
+                const items = document.querySelectorAll('#page5Options .option-item');
+                let selected = null;
+                items.forEach(item => {
+                    const r = item.querySelector('input[type="radio"]');
+                    if (r && r.checked) selected = item.dataset.id;
+                });
+                if (!selected) {
+                    const fb = document.getElementById('page5Feedback');
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Выберите один вариант</strong> из списка.';
+                    return;
+                }
+                let correct = false;
+                items.forEach(item => {
+                    item.classList.add('disabled');
+                    const isCorrect = item.dataset.correct === 'true';
+                    const r = item.querySelector('input[type="radio"]');
+                    const checked = r && r.checked;
+                    if (isCorrect && checked) { item.classList.add('correct-highlight');
+                        correct = true; } else if (!isCorrect && checked) item.classList.add('wrong-highlight');
+                    else if (isCorrect && !checked) item.classList.add('show-correct');
+                });
+                const fb = document.getElementById('page5Feedback');
+                if (correct) {
+                    fb.className = 'feedback success';
+                    fb.innerHTML = '✅ <strong>Верно!</strong> После аттестации выдают выписку из протокола. Сам протокол остаётся в комиссии.';
+                } else {
+                    fb.className = 'feedback error';
+                    fb.innerHTML = '❌ <strong>Неверно.</strong> Правильный документ — выписка из протокола. Протокол аттестации не выдаётся на руки.';
+                }
+                page5Checked = true;
+                document.getElementById('page5Next').disabled = false;
+                this.disabled = true;
+            });
+
+            document.getElementById('page5Reset').addEventListener('click', function() {
+                renderPage5();
+                page5Finished = false;
+                document.getElementById('page5Next').textContent = 'Завершить →';
+                // Скрыть оверлей
+                document.getElementById('finalOverlay').classList.remove('visible');
+            });
+
+            document.getElementById('page5Next').addEventListener('click', function() {
+                if (page5Checked && !page5Finished) {
+                    // Показать оверлей
+                    document.getElementById('finalOverlay').classList.add('visible');
+                    page5Finished = true;
+                    this.disabled = true;
+                    document.getElementById('page5Check').disabled = true;
+                    // Кнопка "Завершить" меняет текст
+                    this.textContent = '✅ Завершено';
+                }
+            });
+
+            // Закрытие оверлея
+            document.getElementById('finalCloseBtn').addEventListener('click', function() {
+                document.getElementById('finalOverlay').classList.remove('visible');
+            });
+
+            // ============================================================
+            // INIT
+            // ============================================================
+            function init() {
+                renderPage1();
+                renderPage2();
+                renderPage3();
+                renderPage4();
+                renderPage5();
+                setupDragDrop2();
+                setupDragDrop4();
+                goToPage(1);
+                // Убедимся, что оверлей скрыт
+                document.getElementById('finalOverlay').classList.remove('visible');
+            }
+
+            init();
+            setTimeout(() => {
+                setupDragDrop2();
+                setupDragDrop4();
+            }, 100);
+
+        })();
+    </script>
+
+</body>
+</html>
